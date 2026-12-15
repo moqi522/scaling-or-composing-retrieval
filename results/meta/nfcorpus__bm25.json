@@ -1,0 +1,12 @@
+{
+  "dataset": "nfcorpus",
+  "model": "bm25",
+  "k1": 0.9,
+  "b": 0.4,
+  "n_docs": 3633,
+  "n_queries": 323,
+  "tokenize_time_s": 6.8,
+  "score_time_s": 0.57,
+  "query_ms_per_query": 1.751,
+  "params_m": 0.0
+}

@@ -1,0 +1,56 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Practical recipe.}
+For a training-free retriever with a fixed parameter budget: (i) with no neural
+budget, BM25 is a strong baseline (0.337 macro nDCG@10); (ii) at roughly 30M
+parameters, a modern small encoder (BGE-small, 0.420) gives the largest jump per
+parameter; (iii) a small BM25 weight ($w_{BM25}\approx0.1$) is the most robust
+zero-parameter addition for BGE-base (four of five datasets improve, the fifth
+is neutral; gains are larger for smaller encoders), and LODO selection agrees
+with a fixed weight to within 0.1 points; (iv) dense ensembling is worth its
+cost only among encoders of comparable accuracy: comparable pairs gain a small,
+dataset-dependent amount (e.g., BGE-small+BGE-base is never significantly worse
+than BGE-base and is significantly better on two of five datasets), whereas a
+weaker member is as likely to hurt as to help; (v) do not add a cross-encoder
+reflexively---both rerankers we tested lower nDCG@10 on strong dense first
+stages, with losses growing with depth, so a reranker should be used only if its
+standalone relevance ranking is at least as good as the first stage on the
+target domain.
+
+\paragraph{Why strength parity matters.}
+A score ensemble averages noisy relevance estimates. A much weaker member pulls
+the average toward a worse ranking, and variance reduction cannot compensate
+for the bias it introduces. Consistently, the accuracy gap between members is
+the strongest correlate of fusion gain (within-dataset $r$ between $-0.93$ and
+$-0.53$); pairs within three nDCG points gain on average, whereas larger gaps
+gain little. Conditioned on parity, lower top-10 overlap is associated with
+larger gains in the pooled cells, but this secondary effect is weak within
+datasets: diversity pays only among components that are individually useful.
+
+\paragraph{Implications for hybrid retrieval.}
+Merging sparse and dense runs with equal weights or RRF is costly: naive equal
+weighting drops macro nDCG@10 by 1--5 points relative to a small calibrated BM25
+weight, and rank-based fusion trails per-query score standardisation (about one
+point on dense ensembles; 0.5--0.7 points for tuned hybrids). Per-query
+z-score/min--max normalisation preserves score gaps while putting components on
+a comparable scale, and the optimal sparse weight is small and stable across
+domains ($w_{BM25}\in[0.05,0.1]$), making a single fixed weight a practical
+alternative to per-dataset tuning.
+
+\paragraph{Limitations.}
+The study covers five English BEIR datasets and six open encoders from three
+families (2022--2024 checkpoints); newer embedding models, domain-specific
+encoders, and multilingual collections may shift absolute numbers. The reranker
+study covers two MS MARCO/BGE cross-encoders; a stronger listwise LLM reranker
+could change the conclusion, though a reranker must first outrank the first
+stage to help. Parameter count is a proxy for cost: we report measured times on
+one consumer GPU, absolute timings are hardware-dependent, and our pure-Python
+BM25 is not optimised. All systems are frozen and evaluated on official test
+splits; the conclusions do not directly cover fine-tuned or test-time-adapted
+systems. The 65 dataset--pair cells share models, the correlation and cutoff
+analyses are exploratory and uncorrected for multiplicity, and the ``best
+configuration'' is a maximum over many pipelines on the same test sets
+(winner's-curse caveat). Finally, BEIR judgments are incomplete and pooled from
+limited runs~\cite{beir_brewing}; absolute nDCG values should be read
+comparatively within our setup.

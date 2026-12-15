@@ -1,0 +1,31 @@
+\begin{table*}[t]
+\centering
+\caption{Main results: nDCG@10 on the five BEIR test sets and macro average. Params is the total number of neural parameters (M) invoked by the pipeline; BM25 has none. Dense ensembles use equal-weight per-query z-score fusion; BM25 hybrids use a fixed $w_{BM25}=0.1$ unless marked LODO (weight selected on the other four datasets). CE = cross-encoder reranker. $^\dagger$Rows evaluated on fewer than five collections report the average over their available entries only and are not comparable to five-dataset averages; specifically, BGE-large was run on SciFact, NFCorpus and ArguAna (encoding FiQA/SciDocs at 335M exceeded our compute budget); for comparison, BGE-base averages 0.524 on those same three datasets. Best five-dataset result per column is in bold.}
+\label{tab:main}
+\small
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}l r c c c c c c@{}}
+\toprule
+Method & Params & SciFact & NFCorpus & ArguAna & FiQA & SciDocs & Avg. \\
+\midrule
+BM25 & 0 & 0.676 & 0.323 & 0.300 & 0.235 & 0.149 & 0.337 \\
+MiniLM-L6-v2 & 22.7 & 0.645 & 0.316 & 0.370 & 0.368 & 0.216 & 0.383 \\
+E5-small-v2 & 33.4 & 0.688 & 0.326 & 0.310 & 0.375 & 0.177 & 0.375 \\
+BGE-small-en-v1.5 & 33.4 & 0.714 & 0.345 & 0.434 & 0.403 & 0.206 & 0.420 \\
+E5-base-v2 & 109.5 & 0.719 & 0.355 & 0.328 & 0.398 & 0.187 & 0.397 \\
+BGE-base-en-v1.5 & 109.5 & 0.742 & 0.375 & 0.456 & 0.406 & 0.217 & 0.439 \\
+BGE-large-en-v1.5 & 335.1 & 0.746 & 0.384 & 0.459 & -- & -- & 0.530$^\dagger$ \\
+\quad Dense ens.: MiniLM+E5-s+BGE-s & 89.5 & 0.727 & 0.355 & 0.417 & 0.439 & 0.224 & 0.432 \\
+\quad Dense ens.: BGE-s+BGE-b & 142.9 & 0.740 & 0.379 & \textbf{0.460} & 0.428 & 0.223 & 0.446 \\
+\quad Dense ens.: MiniLM+BGE-s+BGE-b & 165.6 & 0.739 & 0.375 & 0.454 & 0.436 & \textbf{0.233} & 0.447 \\
+\quad Dense ens.: E5-b+BGE-b & 219.0 & 0.764 & 0.379 & 0.425 & 0.439 & 0.215 & 0.445 \\
+\quad Dense ens.: MiniLM+E5-b+BGE-b & 241.7 & 0.749 & 0.380 & 0.437 & 0.447 & 0.231 & 0.449 \\
+\quad Dense ens.: all five & 308.5 & 0.749 & 0.378 & 0.435 & 0.455 & 0.225 & 0.448 \\
+\quad BM25 + BGE-base ($w{=}0.1$) & 109.5 & 0.761 & \textbf{0.389} & 0.455 & 0.423 & 0.218 & 0.450 \\
+\quad BM25 + small trio ($w{=}0.1$) & 89.5 & 0.747 & 0.377 & 0.416 & \textbf{0.456} & 0.218 & 0.443 \\
+\quad BM25 + E5-b+BGE-b (LODO) & 219.0 & \textbf{0.771} & 0.389 & 0.433 & 0.451 & 0.215 & \textbf{0.452} \\
+\quad BGE-base + CE-MiniLM (top-50) & 132.2 & 0.701 & 0.360 & 0.324 & 0.385 & 0.183 & 0.391 \\
+\quad BGE-base + BGE-reranker (top-20) & 387.5 & 0.737 & 0.344 & 0.285 & 0.378 & 0.197 & 0.388 \\
+\bottomrule
+\end{tabular}
+\end{table*}

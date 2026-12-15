@@ -1,0 +1,79 @@
+\section{Pipelines, Fusion, and the LODO Protocol}
+\label{sec:method}
+
+\paragraph{Pipelines.}
+A training-free pipeline maps a query $q$ and corpus $\mathcal{D}$ to a ranking
+by composing up to four components: (i) BM25, (ii) a set of frozen bi-encoders
+$\mathcal{E}$, (iii) a fusion operator that merges their score vectors, and
+(iv) optionally a cross-encoder that rescores the top-$k$ candidates of the
+fused ranking. Singletons are the special case $|\mathcal{E}|{=}1$ without
+fusion. A dense ensemble uses $|\mathcal{E}|{\ge}2$; a sparse--dense hybrid adds
+BM25 to the fusion; a reranked pipeline applies the cross-encoder to the
+output of any base ranker.
+
+\paragraph{Score normalisation and fusion.}
+Let $s_m(q,d)$ be the score that component $m$ assigns to document $d$ for
+query $q$. Raw scores of different components are not commensurable, so each
+score vector is first normalised per query. We consider four normalisers:
+\begin{align}
+\text{z-score:}\quad & \tilde{s}_m(q,d)=\frac{s_m(q,d)-\mu_m(q)}{\sigma_m(q)},\\
+\text{min--max:}\quad & \tilde{s}_m(q,d)=\frac{s_m(q,d)-\min_d s}{\max_d s-\min_d s},\\
+\text{RRF:}\quad & \tilde{s}_m(q,d)=\frac{1}{60+\operatorname{rank}_m(q,d)},\\
+\text{Borda:}\quad & \tilde{s}_m(q,d)=1-\frac{\operatorname{rank}_m(q,d)-1}{|\mathcal{D}|-1},
+\end{align}
+where $\mu_m(q)$ and $\sigma_m(q)$ are the mean and standard deviation of
+$s_m(q,\cdot)$ over the corpus. The fused score is a convex combination
+\begin{equation}
+s_{\mathrm{fuse}}(q,d)=\sum_{m\in\mathcal{M}} w_m\,\tilde{s}_m(q,d),
+\qquad w_m\ge 0,\ \sum_m w_m=1,
+\label{eq:fusion}
+\end{equation}
+where $\mathcal{M}$ contains the ensemble members and, for hybrids, BM25. We
+call the choice $w_m{=}1/|\mathcal{M}|$ the \emph{equal-weight} fusion. RRF and
+Borda ignore the magnitude of score gaps; z-score and min--max retain them.
+
+\paragraph{Reranking.}
+For a base ranking, let $\mathcal{C}_k(q)$ be its top-$k$ documents. A
+cross-encoder $r$ computes a joint score $r(q,d)$ for each pair, and the
+reranked list orders $\mathcal{C}_k(q)$ by $r(q,d)$; the remaining base
+ranking follows. This costs $k$ cross-encoder forward passes per query.
+
+\paragraph{Leave-one-dataset-out weight selection (LODO).}
+Tuning $w$ on the target test queries would leak labels. Instead, for a target
+dataset $t$ and a fixed pipeline family with weight grid $\mathcal{W}$, we
+select
+\begin{equation}
+w^{\ast}_{t}=\arg\max_{w\in\mathcal{W}}\ \frac{1}{|\mathcal{S}|}\sum_{d\in\mathcal{S}}
+\operatorname{nDCG@10}\bigl(\text{fuse}_w;\,d\bigr),\quad
+\mathcal{S}=\mathcal{T}\setminus\{t\},
+\label{eq:lodo}
+\end{equation}
+and apply $w^{\ast}_{t}$ unchanged to $t$. We compare LODO with two references:
+(i) equal weights, which use no labels at all; and (ii) an \emph{oracle} weight
+tuned on the target test set, which upper-bounds what target labels could buy.
+The gap between LODO and oracle measures the transferability of weights across
+domains; the gap between LODO and equal weights measures the value of
+cross-domain tuning.
+
+\paragraph{Complementarity.}
+For a pair of retrievers $(m_1,m_2)$ on a dataset we measure how much their
+rankings differ with the mean top-10 Jaccard overlap
+$J=\frac{1}{|Q|}\sum_q |T_{m_1}(q)\cap T_{m_2}(q)|/10$, where $T_m(q)$ is the
+top-10 set. We define the fusion gain at the mean level as
+$\Delta = \operatorname{nDCG}_{10}^{\mathrm{fuse}} -
+\max_{m\in\{m_1,m_2\}} \operatorname{nDCG}_{10}^{m}$, where each term is the
+dataset-level mean. For the win/tie/loss analysis we use the per-query version
+$\Delta(q)=\operatorname{nDCG}_{10}^{\mathrm{fuse}}(q)-
+\max_{m}\operatorname{nDCG}_{10}^{m}(q)$: a win has $\Delta(q)>10^{-9}$, a tie
+$|\Delta(q)|\le 10^{-9}$, and a loss otherwise.
+We relate $\Delta$ across dataset--pair cells to $J$ and to the accuracy gap
+between members.
+
+\paragraph{Cost--accuracy frontier.}
+Every configuration $c$ maps to a point $(P_c, \bar{N}_c)$, where $P_c$ is the
+total parameter count of the neural components in the pipeline (Section~\ref{sec:cost})
+and $\bar{N}_c$ is its five-dataset mean nDCG@10. A configuration is
+\emph{Pareto-optimal} if no configuration has both no more parameters and no
+lower accuracy (with at least one strict inequality). We report the frontier
+and the configurations that achieve it; measured timings complement the
+parameter axis.

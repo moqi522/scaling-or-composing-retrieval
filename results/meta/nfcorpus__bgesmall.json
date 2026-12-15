@@ -1,0 +1,16 @@
+{
+  "dataset": "nfcorpus",
+  "model": "bgesmall",
+  "hf_id": "BAAI/bge-small-en-v1.5",
+  "params_m": 33.4,
+  "family": "BGE",
+  "max_len": 512,
+  "n_docs": 3633,
+  "n_queries": 323,
+  "query_encode_time_s": 0.33,
+  "doc_encode_time_s": 42.88,
+  "query_ms_per_query": 1.037,
+  "doc_ms_per_doc": 11.8036,
+  "device": "cuda",
+  "score_dtype": "float16"
+}

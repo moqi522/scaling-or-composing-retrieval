@@ -1,0 +1,16 @@
+{
+  "dataset": "fiqa",
+  "model": "minilm",
+  "hf_id": "sentence-transformers/all-MiniLM-L6-v2",
+  "params_m": 22.7,
+  "family": "MiniLM",
+  "max_len": 256,
+  "n_docs": 57638,
+  "n_queries": 648,
+  "query_encode_time_s": 0.38,
+  "doc_encode_time_s": 179.02,
+  "query_ms_per_query": 0.581,
+  "doc_ms_per_doc": 3.1059,
+  "device": "cuda",
+  "score_dtype": "float16"
+}

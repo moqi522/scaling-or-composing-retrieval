@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\caption{Dense-pair fusion gain vs.~member strength gap (65 dataset--pair cells). $\Delta$ is fusion minus the better single member (macro nDCG@10). W/T/L compares fused per-query nDCG@10 with the better member on each query (per-query oracle).}
+\label{tab:comp}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}l r r r ccc@{}}
+\toprule
+Pairs & Cells & Mean $\Delta$ & Pos.\ cells & W & T & L \\
+\midrule
+Gap $<3$ pts & 33 & +0.013 & 30/33 & 0.11 & 0.57 & 0.32 \\
+Gap $\ge 3$ pts & 32 & -0.003 & 12/32 & 0.10 & 0.59 & 0.31 \\
+\bottomrule
+\end{tabular}
+\end{table}

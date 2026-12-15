@@ -1,0 +1,12 @@
+{
+  "dataset": "scidocs",
+  "model": "bm25",
+  "k1": 0.9,
+  "b": 0.4,
+  "n_docs": 25657,
+  "n_queries": 1000,
+  "tokenize_time_s": 38.37,
+  "score_time_s": 71.71,
+  "query_ms_per_query": 71.707,
+  "params_m": 0.0
+}

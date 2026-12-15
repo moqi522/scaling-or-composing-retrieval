@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# LaTeX build artefacts (keep the PDF)
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.synctex.gz
+paper/*.fdb_latexmk
+paper/*.fls
+
+# Local caches / large data (regenerate with scripts/run_scores.py)
+*.npy
+!results/rerank/*.npy
+!results/per_query/*.npy
+paper/main.brf

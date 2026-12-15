@@ -1,0 +1,35 @@
+\begin{table}[h]
+\centering
+\caption{Paired bootstrap summary (10k resamples per dataset; macro difference with two-level 95\% CI; `Pos. sig.' counts datasets where the difference is significant at $p<0.05$ in the stated direction).}
+\label{tab:suppboot}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}l r c c c@{}}
+\toprule
+Comparison (A vs.\ B) & A$-$B & 95\% CI & A$>$B & sig. \\
+\midrule
+bgebase vs bm25 & +0.103 & [+0.060, +0.148] & 5/5 & 5+ / 0$-$ \\
+bgebase vs minilm & +0.056 & [+0.023, +0.086] & 5/5 & 4+ / 0$-$ \\
+bgebase vs bgelarge & -0.005 & [-0.015, +0.004] & 0/3 & 0+ / 0$-$ \\
+bgebase vs small-trio & +0.007 & [-0.017, +0.028] & 3/5 & 2+ / 1$-$ \\
+bgebase vs strong-pair & -0.005 & [-0.024, +0.015] & 2/5 & 1+ / 2$-$ \\
+bgebase vs bge-s+bge-b & -0.007 & [-0.015, +0.001] & 1/5 & 0+ / 2$-$ \\
+bgebase vs minilm+bge-s+bge-b & -0.008 & [-0.021, +0.003] & 2/5 & 0+ / 2$-$ \\
+bgebase vs bm25+bgebase w0.1 & -0.010 & [-0.018, -0.002] & 1/5 & 0+ / 3$-$ \\
+strong-pair vs bm25+pair w0.1 & -0.006 & [-0.012, +0.000] & 1/5 & 0+ / 2$-$ \\
+bgebase vs bm25+bgebase LODO & -0.009 & [-0.017, -0.002] & 1/5 & 0+ / 3$-$ \\
+bgebase vs bm25+pair LODO & -0.013 & [-0.033, +0.008] & 2/5 & 1+ / 3$-$ \\
+pair equal vs pair LODO & +0.003 & [-0.002, +0.009] & 2/5 & 1+ / 1$-$ \\
+pair equal vs pair oracle & -0.007 & [-0.020, -0.000] & 0/5 & 0+ / 1$-$ \\
+bgebase vs CE-rerank(bgebase,k50) & +0.049 & [+0.020, +0.092] & 5/5 & 4+ / 0$-$ \\
+pair vs CE-rerank(pair,k50) & +0.055 & [+0.030, +0.083] & 5/5 & 5+ / 0$-$ \\
+bm25 vs CE-rerank(bm25,k50) & -0.033 & [-0.064, -0.011] & 0/5 & 0+ / 4$-$ \\
+bgebase vs BGE-rerank(bgebase,k50) & +0.033 & [+0.007, +0.055] & 2/2 & 1+ / 0$-$ \\
+bgebase vs BGE-rerank(bgebase,k20) & +0.051 & [+0.012, +0.113] & 5/5 & 4+ / 0$-$ \\
+pair z vs RRF & +0.009 & [+0.003, +0.016] & 5/5 & 3+ / 0$-$ \\
+pair z vs minmax & +0.000 & [-0.001, +0.002] & 2/5 & 2+ / 0$-$ \\
+pair z vs Borda & +0.009 & [+0.002, +0.017] & 5/5 & 1+ / 0$-$ \\
+trio z vs RRF & +0.008 & [+0.004, +0.011] & 5/5 & 3+ / 0$-$ \\
+\bottomrule
+\end{tabular}
+\end{table}

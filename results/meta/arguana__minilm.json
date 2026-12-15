@@ -1,0 +1,16 @@
+{
+  "dataset": "arguana",
+  "model": "minilm",
+  "hf_id": "sentence-transformers/all-MiniLM-L6-v2",
+  "params_m": 22.7,
+  "family": "MiniLM",
+  "max_len": 256,
+  "n_docs": 8674,
+  "n_queries": 1406,
+  "query_encode_time_s": 3.8,
+  "doc_encode_time_s": 21.37,
+  "query_ms_per_query": 2.703,
+  "doc_ms_per_doc": 2.4638,
+  "device": "cuda",
+  "score_dtype": "float16"
+}

@@ -1,0 +1,16 @@
+{
+  "dataset": "scidocs",
+  "model": "bgesmall",
+  "hf_id": "BAAI/bge-small-en-v1.5",
+  "params_m": 33.4,
+  "family": "BGE",
+  "max_len": 512,
+  "n_docs": 25657,
+  "n_queries": 1000,
+  "query_encode_time_s": 1.18,
+  "doc_encode_time_s": 246.55,
+  "query_ms_per_query": 1.182,
+  "doc_ms_per_doc": 9.6096,
+  "device": "cuda",
+  "score_dtype": "float16"
+}

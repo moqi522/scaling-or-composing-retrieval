@@ -1,0 +1,16 @@
+{
+  "dataset": "arguana",
+  "model": "e5base",
+  "hf_id": "intfloat/e5-base-v2",
+  "params_m": 109.5,
+  "family": "E5",
+  "max_len": 512,
+  "n_docs": 8674,
+  "n_queries": 1406,
+  "query_encode_time_s": 25.13,
+  "doc_encode_time_s": 129.54,
+  "query_ms_per_query": 17.875,
+  "doc_ms_per_doc": 14.9338,
+  "device": "cuda",
+  "score_dtype": "float16"
+}

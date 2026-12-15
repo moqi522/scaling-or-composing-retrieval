@@ -1,0 +1,22 @@
+\begin{abstract}
+Zero-shot retrieval pipelines are built from frozen components---a sparse BM25
+baseline, one or more dense bi-encoders, a score-fusion rule, and optionally a
+cross-encoder reranker---but practitioners have little controlled guidance on
+how to spend a fixed parameter budget across them. We present a budget--accuracy
+study on five heterogeneous BEIR datasets with six open bi-encoders
+(22.7M--335.1M parameters), dense ensembles, sparse--dense hybrids and two
+cross-encoder rerankers, using paired bootstrap tests and leave-one-dataset-out
+weight selection. Four findings emerge. (i) Within a model family, encoder
+scale is the largest single lever, but it saturates and is strongly model- and
+domain-dependent. (ii) Dense ensembling gains track how comparable members are
+in accuracy: pairs within 3 nDCG points gain 1.3 points on average and improve
+in 30 of 33 dataset--pair cells, whereas pairs with larger gaps gain little or
+nothing. (iii) A small BM25 weight ($\approx 0.1$) is a robust zero-parameter
+gain (+1.0 point for BGE-base and more for smaller encoders) whose
+leave-one-dataset-out weight is near-optimal, whereas naive equal-weight
+sparse--dense fusion is harmful for strong dense encoders.
+(iv) Reranking obeys a quality threshold: a 22.7M MS MARCO cross-encoder
+improves BM25 on all five datasets but degrades every strong dense first stage
+we tested, and a 278M reranker does not help either. Code, per-query score
+arrays and all result tables are released.
+\end{abstract}

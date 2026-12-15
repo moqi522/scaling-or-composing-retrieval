@@ -1,0 +1,55 @@
+% CVPR 2026 Paper Template; see https://github.com/cvpr-org/author-kit
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+% Camera-ready style layout (non-anonymous course submission).
+\usepackage{cvpr}
+% Import additional packages in the preamble file, before hyperref
+\input{preamble}
+
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+
+% Additional packages for this paper
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{siunitx}
+\graphicspath{{figures/}{../figures/}}
+
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+
+\def\paperID{*****}
+\def\confName{CVPR}
+\def\confYear{2026}
+
+\title{Scaling or Composing? A Budget--Accuracy Study of Training-Free Zero-Shot Retrieval}
+
+\author{Hui Cheng\\
+Beijing University of Posts and Telecommunications\\
+Beijing, China\\
+{\tt\small 2026111252@bupt.edu.cn}
+}
+
+\begin{document}
+\maketitle
+\input{sec/0_abstract}
+\input{sec/1_intro}
+\input{sec/2_related}
+\input{sec/3_setup}
+\input{sec/4_method}
+\input{sec/5_results}
+\input{sec/6_discussion}
+\input{sec/7_conclusion}
+{
+    \small
+    \bibliographystyle{ieeenat_fullname}
+    \bibliography{main}
+}
+\input{sec/X_suppl}
+\end{document}

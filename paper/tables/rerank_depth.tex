@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\caption{CE-MiniLM reranking depth (nDCG@10) on two datasets; base is BGE-base without reranking.}
+\label{tab:rerankdepth}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l ccccc@{}}
+\toprule
+Dataset & Base & $k{=}10$ & $k{=}25$ & $k{=}50$ & $k{=}100$ \\
+\midrule
+SciFact & 0.742 & 0.723 & 0.708 & 0.701 & 0.693 \\
+NFCorpus & 0.375 & 0.376 & 0.367 & 0.360 & 0.356 \\
+\bottomrule
+\end{tabular}
+\end{table}

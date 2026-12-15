@@ -1,0 +1,127 @@
+\section{Experimental Setup}
+\label{sec:setup}
+
+\subsection{Datasets}
+We use five heterogeneous BEIR~\cite{beir} datasets, always with the official
+\texttt{test} split and the standard BEIR relevance judgments. We keep only
+queries that have at least one positive judgment in the test split (in
+practice, the official test queries: SciFact 300 of 1,109 entries in
+\texttt{queries.jsonl}; NFCorpus 323 of 3,237; ArguAna 1,406; FiQA 648 of
+6,648; SciDocs 1,000). Table~\ref{tab:datasets}
+summarises the collections: SciFact~\cite{scifact} (biomedical claim
+verification), NFCorpus~\cite{nfcorpus} (nutrition and medical information),
+ArguAna~\cite{arguana} (counter-argument retrieval), FiQA-2018~\cite{fiqa}
+(financial opinion question answering), and SciDocs~\cite{specter}
+(citation-based scientific document retrieval). The five collections differ in
+corpus size (3.6k--57.6k documents), query length (short questions to full
+arguments), and number of relevant documents per query (1.0--38.2), which makes
+them a useful stress test for pipeline choices.
+
+\begin{table}[t]
+\centering
+\caption{BEIR test collections used in this study. $q$: queries; $d$:
+documents; rel./$q$: average number of positive judgments per query.}
+\label{tab:datasets}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Dataset & $d$ & $q$ & rel./$q$ \\
+\midrule
+SciFact  & 5,183  & 300  & 1.13 \\
+NFCorpus & 3,633  & 323  & 38.19 \\
+ArguAna  & 8,674  & 1,406 & 1.00 \\
+FiQA-2018 & 57,638 & 648 & 2.63 \\
+SciDocs  & 25,657 & 1,000 & 4.93 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Retrievers and reranker}
+\paragraph{Bi-encoders.}
+We use six off-the-shelf sentence-transformer bi-encoders
+(Table~\ref{tab:models}) spanning three families and an order of magnitude in
+parameters: all-MiniLM-L6-v2~\cite{minilm} (22.7M),
+E5-small-v2~\cite{e5} (33.4M), BGE-small-en-v1.5~\cite{cpack} (33.4M),
+E5-base-v2 (109.5M), BGE-base-en-v1.5 (109.5M), and BGE-large-en-v1.5
+(335.1M). All encoders are frozen. We follow each model card's
+recommended query formatting: E5 uses the \texttt{"query: "} /
+\texttt{"passage: "} prefixes, BGE models use the retrieval instruction
+\texttt{"Represent this sentence for searching relevant passages: "} on the
+query side, and MiniLM uses raw text. Document text is the concatenation of
+title and body truncated to the encoder's maximum sequence length. Embeddings
+are L2-normalised and scored by inner product.
+
+\paragraph{Sparse baseline.}
+We implement BM25~\cite{bm25} with Anserini-style~\cite{anserini}
+parameters ($k_1{=}0.9$, $b{=}0.4$), lower-cased alphanumeric tokenisation,
+Porter stemming, and the 33-word Lucene English stopword list. BM25 has zero
+learned parameters and is used both as a standalone retriever and as the
+sparse partner in hybrid pipelines.
+
+\paragraph{Cross-encoder reranker.}
+We use \texttt{cross-encoder/ms-marco-MiniLM-L-6-v2} (22.7M parameters), a
+six-layer MiniLM cross-encoder trained on MS MARCO~\cite{msmarco}. It rescores
+the top-$k$ candidates of a first-stage ranker (default $k{=}50$; we also
+report $k\in\{10,25,50,100\}$). Reranked candidates are ordered by the
+cross-encoder score, followed by the remaining first-stage candidates. To test
+whether reranker scale changes the picture, we additionally evaluate
+\texttt{BAAI/bge-reranker-base} (278M) on top-20 candidates for all datasets
+(and top-50 on SciFact and NFCorpus).
+
+\begin{table}[t]
+\centering
+\caption{Frozen bi-encoders and the cross-encoder used in the study. Params:
+encoder parameters in millions; dim: embedding dimension; max tok.: maximum
+input length. All bi-encoders output a single vector per text.}
+\label{tab:models}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Model & Params & dim & max tok. & Family \\
+\midrule
+MiniLM-L6-v2      & 22.7  & 384  & 256 & MiniLM \\
+E5-small-v2       & 33.4  & 384  & 512 & E5 \\
+BGE-small-en-v1.5 & 33.4  & 384  & 512 & BGE \\
+E5-base-v2        & 109.5 & 768  & 512 & E5 \\
+BGE-base-en-v1.5  & 109.5 & 768  & 512 & BGE \\
+BGE-large-en-v1.5 & 335.1 & 1024 & 512 & BGE \\
+\midrule
+CE-MiniLM-L6      & 22.7  & --   & 512 & Cross-enc. \\
+BGE-reranker-base & 278.0 & --   & 512 & Cross-enc. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Metrics and statistics}
+We report nDCG@10 as the primary metric (graded gain $2^{\mathrm{rel}}-1$,
+following the BEIR convention), together with Recall@100 (fraction of relevant
+documents retrieved). All metrics are macro-averaged over queries.
+To compare two systems on a dataset we run a paired bootstrap over queries
+(10,000 resamples, fixed seed)~\cite{bootstrap}: we report the mean difference, its 95\%
+confidence interval, and a two-sided bootstrap $p$-value. Multi-dataset
+averages are macro-averages of the five per-dataset means, so each dataset has
+equal weight regardless of its number of queries.
+
+\subsection{Cost accounting}
+\label{sec:cost}
+Our primary budget axis is the number of \emph{neural parameters} invoked by a
+pipeline, $P=\sum_{e\in\mathcal{E}} p_e+\sum_{r\in\mathcal{R}} p_r$, where
+$\mathcal{E}$ is the set of bi-encoders and $\mathcal{R}$ the set of
+cross-encoders. BM25 contributes zero parameters. This unit is simple, hardware
+independent, and captures model storage and, for bi-encoders, the dominant
+inference FLOPs. It is a \emph{model-footprint} budget: a cross-encoder invoked
+on $k$ candidates performs $k$ pair-encodings per query, so its runtime cost is
+much larger than its parameter count suggests; BM25 has no learned parameters
+but is not free at query time (our unoptimised Python implementation averages
+about 90\,ms/query; Table~\ref{tab:costs}). Because the actual cost of a
+pipeline also depends on how often each component runs, we additionally report
+measured wall-clock times
+on a single consumer GPU (NVIDIA RTX 3050 Laptop, 4\,GB): document encoding time
+per 1k documents, query encoding time per query, and reranking time for the
+scored candidate pairs. All timings are measured with batch sizes chosen per
+model to fit the GPU, and should be compared within our setup rather than
+across hardware.
+
+\input{tables/costs}

@@ -1,0 +1,74 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Zero-shot retrieval benchmarks.}
+BEIR~\cite{beir} established the standard zero-shot protocol used in this paper:
+models are applied to heterogeneous retrieval corpora without target-domain
+training, and evaluated with nDCG@10 and Recall@100 against human relevance
+judgments. MTEB~\cite{mteb} extends the evaluation to a broader set of
+embedding tasks. BEIR's reference models and leaderboard~\cite{beir_brewing}
+document strong variance across domains, which is exactly why conclusions
+drawn from a single dataset can be misleading. Our study keeps the BEIR
+protocol fixed and varies the \emph{pipeline} built around a frozen retriever
+rather than the retriever alone.
+
+\paragraph{Dense encoders and scaling.}
+Dense passage retrieval~\cite{dpr} replaced sparse term matching with learned
+dual encoders, and subsequent work produced general-purpose encoders usable
+without fine-tuning: SBERT~\cite{sbert}, MiniLM~\cite{minilm},
+Contriever~\cite{contriever}, E5~\cite{e5}, the BGE family~\cite{cpack}, and
+M3-Embedding~\cite{m3embedding}. Recent embedding models such as
+Qwen3-Embedding~\cite{qwen3emb} continue to push the scale frontier. Prior
+scaling studies focus on the \emph{training} regime: scaling laws for dense
+retrieval fit accuracy against model and data size during
+training~\cite{scaling_laws_dr}; the curse of low-dimensional dense retrieval
+shows that dense similarity degrades as the index grows~\cite{curse_dense}; and
+robustness--effectiveness scaling has been mapped for trained
+retrievers~\cite{scaling_robust_dr}. We instead study inference-time
+allocation: how far a fixed, frozen encoder can be assisted by composition
+operators, and at what parameter cost.
+
+\paragraph{Sparse, dense, and hybrid retrieval.}
+BM25~\cite{bm25} remains a remarkably strong zero-parameter baseline. Learned
+sparse models such as SPLADE~\cite{splade,spladev2} and late-interaction
+models such as ColBERT~\cite{colbert,colbertv2} occupy the space between bag-of-words and single-vector dense retrieval. Hybrid retrieval combines a sparse
+and a dense ranker by score or rank fusion. CombSUM~\cite{combsum} averages
+normalized scores, while reciprocal rank fusion (RRF)~\cite{rrf} aggregates
+ranks and is the default in many systems. Bruch et al.~\cite{fusion_functions}
+showed that convex combination of calibrated scores can outperform RRF and that
+fusion choices interact with score normalization. The Fusion Tax~\cite{fusion_tax}
+diagnoses per-query losses of sparse--dense fusion across BEIR datasets and
+encoders. Our sparse--dense results agree with its central warning that fusion
+is not uniformly beneficial (naive equal weighting is harmful); we complement
+it by comparing fusion with three other levers under one parameter budget and
+by showing that a small LODO-calibrated BM25 weight is a robust zero-parameter
+gain. DAT~\cite{dat} uses an LLM to set a per-query dense weight. Our
+work is complementary: we ask whether the sparse partner is worth its
+(zero) parameter cost relative to spending the same budget on encoder scale,
+dense ensembles, or reranking, and we use a label-free leave-one-dataset-out
+protocol for every tuned fusion weight.
+
+\paragraph{Ensembles and model composition for retrieval.}
+Ensembling is a classical variance-reduction device~\cite{bagging}, and
+mixture-of-retrievers systems have been shown to help when queries are
+heterogeneous~\cite{mor}. Most prior retrieval ensembles either combine
+trained models under a full relevance-trained stack or operate in weight space:
+model merging and model souping have been explored for dense
+retrieval~\cite{model_merging_ir,model_soup}. Retrieval-model \emph{selection}
+has been studied as well~\cite{select_retriever,llm_retriever_ranking}, but
+without a parameter-normalised comparison against scale and reranking. We
+evaluate output-level ensembles of frozen encoders with a single scalar mixing
+weight, which isolates the value of \emph{complementarity} from that of a
+learned meta-ranker.
+
+\paragraph{Reranking.}
+Cross-encoder reranking is a standard second stage: a query--document pair is
+scored jointly by a transformer trained on relevance labels, and the top stage-1
+candidates are reordered~\cite{bert_rerank,yates_ranking}. Rerankers are known
+to be effective on MS MARCO~\cite{msmarco} and zero-shot benchmarks, but they
+cost one forward pass per candidate. A recent compute-aware study of scientific
+RAG~\cite{sciRet} compares retrieval and reranking options inside that
+domain; our study extends the question across five domains and four
+composition levers. We place a light 22.7M-parameter cross-encoder on the same parameter
+budget axis as the first-stage encoders, so that its accuracy-per-parameter
+return can be compared directly with scaling and ensembling.

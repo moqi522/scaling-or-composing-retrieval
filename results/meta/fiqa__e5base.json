@@ -1,0 +1,16 @@
+{
+  "dataset": "fiqa",
+  "model": "e5base",
+  "hf_id": "intfloat/e5-base-v2",
+  "params_m": 109.5,
+  "family": "E5",
+  "max_len": 512,
+  "n_docs": 57638,
+  "n_queries": 648,
+  "query_encode_time_s": 1.57,
+  "doc_encode_time_s": 835.02,
+  "query_ms_per_query": 2.425,
+  "doc_ms_per_doc": 14.4873,
+  "device": "cuda",
+  "score_dtype": "float16"
+}

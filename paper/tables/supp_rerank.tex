@@ -1,0 +1,18 @@
+\begin{table}[h]
+\centering
+\caption{BGE-base reranked by a 22.7M MS MARCO cross-encoder and by a 278M BGE reranker (nDCG@10).}
+\label{tab:supprerank}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l cccc@{}}
+\toprule
+Dataset & BGE-base & CE-MiniLM (k50) & BGE-rer (k20) & BGE-rer (k50) \\
+\midrule
+SciFact & 0.742 & 0.701 & 0.737 & 0.723 \\
+NFCorpus & 0.375 & 0.360 & 0.344 & 0.329 \\
+ArguAna & 0.456 & 0.324 & 0.285 & -- \\
+FiQA & 0.406 & 0.385 & 0.378 & -- \\
+SciDocs & 0.217 & 0.183 & 0.197 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

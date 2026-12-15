@@ -1,0 +1,23 @@
+\begin{table}[h]
+\centering
+\caption{All ten pairs among the five bi-encoders evaluated on every dataset (equal-weight z-score fusion, nDCG@10).}
+\label{tab:supppairs}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}l r ccccc c@{}}
+\toprule
+Pair & Params & SciFact & NFC & ArguAna & FiQA & SciDocs & Avg \\
+\midrule
+bgesmall+bgebase & 142.9 & 0.740 & 0.379 & 0.460 & 0.428 & 0.223 & 0.446 \\
+e5base+bgebase & 219.0 & 0.764 & 0.379 & 0.425 & 0.439 & 0.215 & 0.445 \\
+minilm+bgebase & 132.2 & 0.738 & 0.372 & 0.447 & 0.427 & 0.233 & 0.443 \\
+e5small+bgebase & 142.9 & 0.753 & 0.372 & 0.424 & 0.438 & 0.212 & 0.440 \\
+bgesmall+e5base & 142.9 & 0.738 & 0.371 & 0.415 & 0.440 & 0.210 & 0.435 \\
+minilm+bgesmall & 56.1 & 0.714 & 0.351 & 0.430 & 0.417 & 0.227 & 0.428 \\
+minilm+e5base & 132.2 & 0.717 & 0.362 & 0.392 & 0.432 & 0.221 & 0.425 \\
+e5small+bgesmall & 66.8 & 0.724 & 0.352 & 0.406 & 0.427 & 0.204 & 0.423 \\
+minilm+e5small & 56.1 & 0.709 & 0.344 & 0.381 & 0.424 & 0.217 & 0.415 \\
+e5small+e5base & 142.9 & 0.728 & 0.355 & 0.345 & 0.416 & 0.191 & 0.407 \\
+\bottomrule
+\end{tabular}
+\end{table}

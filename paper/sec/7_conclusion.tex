@@ -1,0 +1,25 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We presented a controlled, budget-normalised study of training-free zero-shot
+retrieval pipelines on five BEIR datasets, comparing four ways of spending
+parameters: a larger frozen encoder, a dense ensemble, a sparse partner, and a
+cross-encoder reranker. First, within a model family, encoder scale is the
+largest single lever, but it saturates and varies strongly by family and
+domain. Second, dense ensembling gains grow as members become more comparable
+in strength: pairs within three nDCG points gain 1.3 points on average and are
+positive in 30 of 33 dataset--pair cells, while larger gaps gain little.
+Third, a small calibrated BM25 weight ($\approx0.1$) is a robust
+zero-parameter win for BGE-base (+1.0 point on average; larger for smaller
+encoders), whereas naive equal-weight sparse--dense fusion is harmful for
+strong dense encoders and tuned RRF trails z-score fusion by 0.5--0.7 points.
+Fourth, reranking obeys a quality threshold: a light 22.7M MS MARCO
+cross-encoder improves BM25 on every dataset (+3.3 points on average), yet
+degrades every strong dense first stage we tested, and even a 278M reranker
+does not improve over BGE-base.
+
+The practical takeaway is that \emph{composition is not a substitute for
+strength}: parameter budgets are best spent first on a strong,
+domain-appropriate encoder, then on a small calibrated BM25 weight, and only
+afterwards on ensembling among top-performing encoders or on a reranker whose
+standalone quality has been verified.

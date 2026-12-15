@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\caption{Measured encoding cost on one RTX 3050 Laptop GPU (4GB): mean seconds per 1k documents and milliseconds per query over the datasets on which the model was run. BM25's query time is for our unoptimised pure-Python implementation and is not comparable to the GPU encoders.}
+\label{tab:costs}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+Model & Params (M) & s / 1k docs & ms / query \\
+\midrule
+BM25 (Python) & 0 & -- & 89.4 \\
+minilm & 22.7 & 3.20 & 1.2 \\
+e5small & 33.4 & 8.26 & 2.1 \\
+bgesmall & 33.4 & 9.05 & 2.7 \\
+e5base & 109.5 & 20.62 & 5.5 \\
+bgebase & 109.5 & 20.55 & 6.0 \\
+bgelarge & 335.1 & 92.10 & 24.7 \\
+CE-MiniLM (top-50) & 22.7 & \multicolumn{2}{c}{5.36 s / 1k pairs} \\
+BGE-reranker (top-20) & 278.0 & \multicolumn{2}{c}{26.14 s / 1k pairs} \\
+\bottomrule
+\end{tabular}
+\end{table}

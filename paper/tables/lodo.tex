@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\caption{Weight selection: macro-average nDCG@10. Equal = equal weight over all components; Fixed = $w_{BM25}{=}0.1$ (hybrids) or equal (dense); LODO = weight tuned on the other four datasets; Oracle = weight tuned on the target test set (upper bound).}
+\label{tab:lodo}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l cccc@{}}
+\toprule
+Configuration & Equal & Fixed & LODO & Oracle \\
+\midrule
+Dense pair & 0.445 & 0.445 & 0.442 & 0.452 \\
+Dense trio & 0.432 & 0.432 & 0.435 & 0.438 \\
+BM25+BGE-base & 0.401 & 0.450 & 0.449 & 0.451 \\
+BM25+dense pair & 0.422 & 0.451 & 0.452 & 0.453 \\
+\bottomrule
+\end{tabular}
+\end{table}

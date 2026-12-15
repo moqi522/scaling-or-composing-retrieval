@@ -1,0 +1,86 @@
+\section{Introduction}
+\label{sec:intro}
+
+Zero-shot retrieval---applying a frozen retrieval system to a new corpus without
+target-domain relevance labels---is the first step of most retrieval-augmented
+generation (RAG) and enterprise search pipelines. A practitioner who has
+settled on this setting faces a budgeting problem. Starting from a cheap sparse
+baseline such as BM25~\cite{bm25}, the available accuracy levers are
+qualitatively different: train or download a larger dense encoder (scale),
+ensemble several frozen encoders (composition), add a sparse partner to a dense
+ranker (hybridisation), or rescore the top of the ranking with a cross-encoder
+(reranking). Each lever has been studied on its own, usually on different
+datasets, metrics, and tuning budgets, and often with a full relevance-trained
+stack behind it. What is missing is a controlled comparison that answers a
+simple question: \emph{at a fixed parameter budget, where should the budget
+go?}
+
+The question is practically important because the levers are not
+interchangeable. A 109M-parameter bi-encoder encodes every document once and
+answers a query with one dot product per document; a 22.7M-parameter
+cross-encoder can only rescore a short candidate list; a dense ensemble
+multiplies indexing cost; BM25 costs no parameters at all but ignores
+paraphrase. Aggregate benchmark numbers do not reveal these trade-offs. For
+example, on a single dataset an ensemble of two small encoders may look like a
+substitute for a larger encoder, while across domains it may fail wherever one
+member is weak. Likewise, reciprocal rank fusion (RRF)~\cite{rrf} is the
+ubiquitous default for combining runs, yet calibrated score fusion has been
+reported to be stronger~\cite{fusion_functions} and the two have rarely been
+compared side by side for \emph{dense--dense} ensembles across several modern
+encoders.
+
+We present a budget-normalised empirical study of training-free zero-shot
+retrieval pipelines. All components are off-the-shelf and frozen, and no
+relevance labels are used to train or fine-tune any encoder. Every tuned
+fusion weight is selected by leave-one-dataset-out (LODO) cross-validation;
+simple fixed defaults (such as $w_{BM25}{=}0.1$) are reported only as
+reference operating points.
+Our matrix crosses five heterogeneous BEIR~\cite{beir} datasets (biomedical
+claim verification, nutrition, argument retrieval, financial question
+answering, and citation-based scientific documents), six bi-encoders spanning
+22.7M--335.1M parameters and three model families, a sparse BM25
+baseline, dense--dense ensembles of all pairs and triples, sparse--dense
+hybrids, and two cross-encoder rerankers (22.7M and 278M). We measure accuracy
+(nDCG@10, Recall@100), statistical reliability (paired bootstrap over
+queries), and cost (parameter count and measured encoding/query time on the
+same machine). To keep weight selection honest, every tuned fusion weight is
+chosen on the \emph{other} datasets and applied unchanged to the held-out
+dataset (leave-one-dataset-out, LODO); in-target oracle weights are reported
+only as an upper bound.
+
+\textbf{Contributions.}
+\begin{enumerate}
+    \item \textbf{A unified measurement matrix.} We compare four levers---encoder
+    scale, dense ensembling, sparse--dense fusion, and cross-encoder
+    reranking---on the same five BEIR datasets and metrics, with measured
+    costs and LODO weight selection.
+    \item \textbf{An empirical answer to the budgeting question.} Within a
+    model family, encoder scale is the largest single lever but saturates by
+    109M parameters (BGE-large adds 0.5 points for 3$\times$ the parameters)
+    and reverses across domains; dense ensembling gains grow with member
+    comparability (+1.3 points for pairs within three nDCG points, 30/33
+    cells); a small BM25 weight is a robust +1.0-point gain for BGE-base
+    (more for smaller encoders) whereas equal-weight hybrid fusion is harmful
+    for strong dense encoders; and a small cross-encoder helps BM25 (+3.3
+    points) but degrades every strong dense first stage we tested.
+    \item \textbf{Analysis of why composition helps.} The accuracy gap between
+    ensemble members is the strongest predictor of the benefit: pairs of
+    comparable strength gain 1.3 nDCG points on average whereas pairs with a
+    larger gap gain little, and within a dataset the gap is the strongest
+    correlate of fusion gain. Conditioned on parity, lower top-10 overlap is
+    associated with larger gains in the pooled cells, but this diversity effect
+    is weaker and not robust within every dataset. Fusing by per-query score
+    standardisation (z-score) is consistently stronger than rank-based fusion
+    (RRF, Borda) once both are tuned.
+    \item \textbf{A reproducible artifact.} Code, per-query score arrays, and
+    result tables are released at \url{https://github.com/<TBD>}; raw score
+    matrices are regenerated by the released scripts, so every number can be
+    reproduced from the public datasets and model checkpoints.
+\end{enumerate}
+
+The rest of the paper is organised as follows. Section~\ref{sec:related}
+reviews related work. Section~\ref{sec:setup} defines the datasets, models,
+metrics, and cost accounting. Section~\ref{sec:method} formalises fusion and
+the LODO protocol. Section~\ref{sec:results} reports results and analyses,
+Section~\ref{sec:discussion} discusses practical guidance and limitations, and
+Section~\ref{sec:conclusion} concludes.

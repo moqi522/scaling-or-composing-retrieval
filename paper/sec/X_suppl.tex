@@ -1,0 +1,126 @@
+\clearpage
+\setcounter{page}{1}
+\maketitlesupplementary
+
+\section{Additional Results}
+\label{sec:supp-results}
+
+\paragraph{Recall@100.}
+Table~\ref{tab:supprecall} reports Recall@100 for the main systems. The
+qualitative picture matches nDCG@10: dense models retrieve more relevant
+documents than BM25 at depth 100, the BM25 hybrid adds little recall at 100
+(its gains are concentrated at the top of the ranking, which is what nDCG@10
+measures), and CE-MiniLM reranking leaves Recall@100 unchanged because it only
+reorders the first-stage top-100.
+
+\input{tables/supp_recall}
+
+\paragraph{Hybrid weight sweep.}
+Table~\ref{tab:hybridweight} reports the full BM25-weight sweep for the three
+dense components discussed in Section~5.4.
+\input{tables/hybrid_weight}
+
+\paragraph{All dense pairs.}
+Table~\ref{tab:supppairs} lists every pair among the five bi-encoders that were
+evaluated on all five datasets, sorted by macro nDCG@10. The ordering reflects
+the strength-parity finding: pairs of strong, comparable encoders
+(BGE-small+BGE-base, E5-base+BGE-base) are near the top, pairs containing two
+weak small encoders are at the bottom, and a pair with a large accuracy gap
+can underperform its stronger member (e.g., E5-small+BGE-base on ArguAna:
+0.456 single vs.\ 0.424 fused).
+
+\input{tables/supp_pairs}
+
+\paragraph{Bootstrap summary.}
+Table~\ref{tab:suppboot} reports paired bootstrap tests for the headline
+contrasts. Differences are macro averages over the five datasets; the 95\%
+confidence interval is obtained by a two-level bootstrap that resamples
+datasets and queries within each dataset.
+\input{tables/supp_bootstrap}
+
+\paragraph{Reranker comparison.}
+Table~\ref{tab:supprerank} completes the cross-encoder comparison with the
+278M BGE reranker (top-20 and, where run, top-50). Both rerankers fail to
+improve over BGE-base on every dataset where they were evaluated.
+\input{tables/supp_rerank}
+
+\paragraph{Threshold sensitivity and rerank predictors.}
+Moving the strength-gap cutoff to 2, 4, or 5 points, close pairs average
+$+1.69$, $+1.16$, and $+1.18$ nDCG@10 points and are positive in 17/17, 36/43,
+and 38/46 cells, respectively. For per-query reranking, CE-MiniLM helps on
+14--28\% of queries; on queries where BGE-base has nDCG@10${}=0$, reranking
+changes nDCG@10 by $+0.02$ to $+0.16$ on average, versus $-0.03$ to $-0.17$ on
+queries the base ranker already answers, and the per-query gain correlates
+negatively with the base ranker's nDCG@10 ($r=-0.25$ to $-0.42$). Both
+statistics are in \texttt{rerank\_predictors.csv} and \texttt{complementarity.csv}.
+
+\paragraph{BGE-large combinations (three datasets).}
+Adding BGE-large to BGE-base lifts SciFact from 0.742 to 0.757, and
+BGE-large+BM25 reaches 0.761/0.395/0.459 (SciFact/NFCorpus/ArguAna),
+essentially the same as BGE-base+BM25 (0.762/0.389/0.455) at 3$\times$ the
+encoder parameters.
+
+\paragraph{Additional machine-readable tables.}
+\texttt{results/tables/rrf\_hybrids.csv} and \texttt{rrf\_hybrid\_weighted.csv}
+report the RRF sparse--dense controls cited in Section~5.4;
+\texttt{rerank\_predictors.csv} contains the
+per-query rerank-gain statistics cited in Section~5.5;
+\texttt{complementarity.csv}, \texttt{bootstrap.csv}, and \texttt{costs.csv}
+back Tables~5, 13, and~3, respectively.
+
+\section{Implementation Details and Reproducibility}
+\label{sec:supp-repro}
+
+\paragraph{Models.}
+All bi-encoders are public sentence-transformers/transformers checkpoints:
+\texttt{sentence-transformers/all-MiniLM-L6-v2},
+\texttt{intfloat/e5-small-v2}, \texttt{BAAI/bge-small-en-v1.5},
+\texttt{intfloat/e5-base-v2}, \texttt{BAAI/bge-base-en-v1.5}, and
+\texttt{BAAI/bge-large-en-v1.5}. Query formatting follows the model cards: E5
+models use the prefixes \texttt{"query: "} / \texttt{"passage: "}; BGE models
+receive the instruction \texttt{"Represent this sentence for searching relevant
+passages: "} on the query side; MiniLM receives raw text. Documents are
+\emph{title} $+$ \emph{text} truncated to the maximum sequence length (256
+tokens for MiniLM, 512 for the others). Embeddings are L2-normalised and scored
+by inner product. No model is fine-tuned. Cross-encoders:
+\texttt{cross-encoder/ms-marco-MiniLM-L-6-v2} (22.7M) and
+\texttt{BAAI/bge-reranker-base} (278M), both at maximum length 512. For
+reranking we take the base ranking's top 100, re-score the first $k$ candidates,
+place them first in cross-encoder order, and append the remaining candidates
+from the base top-100.
+
+\paragraph{BM25.}
+Anserini-style parameters ($k_1=0.9$, $b=0.4$), lower-cased alphanumeric
+tokenisation (regex \texttt{[a-z0-9]+}), Porter stemming, and the 33-word
+Lucene English default stopword list. Our macro nDCG@10 is within 0.01--0.02
+of the reference BEIR BM25 results on all five collections.
+
+\paragraph{Fusion and weight grids.}
+The per-query normalisers are defined in Eq.~(1)--(4) of the main paper
+(z-score, min-max, RRF with $k{=}60$, Borda). Dense ensembles use equal weights
+unless marked LODO. The LODO search grids are: $w\!\in\!\{0,0.1,\dots,1\}$ for
+pairs; $(a,b,c)\!\in\!\{0,0.2,\dots,1\}^3$ with $a+b+c=1$ for trios; and
+$w_{BM25}\!\in\!\{0,0.05,\dots,0.5\}$ for hybrids, with the remaining weight
+split equally among dense components. For each target dataset, the weight that
+maximises the unweighted mean nDCG@10 over the other four datasets is applied
+unchanged. Oracle weights are tuned on the target test set and are reported
+only as upper bounds.
+
+\paragraph{Statistics and determinism.}
+Per-query nDCG@10 arrays are released in \texttt{results/per\_query/}. Paired
+bootstrap uses 10,000 resamples with a fixed seed; the two-level macro
+bootstrap uses 5,000 resamples over datasets and queries.
+Inference is deterministic (frozen encoders, greedy tokenisation); only the
+order of floating-point operations can change the last decimal. No seed
+averaging is needed because no model is trained. Timings were measured on one
+NVIDIA RTX 3050 Laptop GPU (4\,GB) with PyTorch 2.9.1 (CUDA 12.6) and
+sentence-transformers 6.3.0, batch sizes 64 for small encoders, 32 for base
+encoders, 8 for BGE-large, and 64/16 for the two cross-encoders.
+
+\paragraph{Artifact and ARIS workflow.}
+The accompanying repository contains every script that produced the score
+matrices, tables, per-query arrays, figures and this PDF. The project followed
+the ARIS workflow (idea discovery with negative pilots, claim-driven experiment
+planning, result-to-claim checks, independent review rounds, and number and
+citation audits); the artifacts and the adaptations to a single-GPU environment
+are documented in the repository's \texttt{aris\_artifacts/} directory.

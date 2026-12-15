@@ -1,0 +1,16 @@
+{
+  "dataset": "scifact",
+  "model": "bgesmall",
+  "hf_id": "BAAI/bge-small-en-v1.5",
+  "params_m": 33.4,
+  "family": "BGE",
+  "max_len": 512,
+  "n_docs": 5183,
+  "n_queries": 300,
+  "query_encode_time_s": 0.44,
+  "doc_encode_time_s": 52.73,
+  "query_ms_per_query": 1.469,
+  "doc_ms_per_doc": 10.1733,
+  "device": "cuda",
+  "score_dtype": "float16"
+}
