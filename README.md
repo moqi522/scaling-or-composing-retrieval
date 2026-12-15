@@ -4,6 +4,8 @@ Code and result artifacts for the course paper *“Scaling or Composing? A
 Budget–Accuracy Study of Training-Free Zero-Shot Retrieval”* (Information
 Retrieval and Artificial Intelligence, final assignment, 2026).
 
+Repository: <https://github.com/moqi522/scaling-or-composing-retrieval>
+
 The repository contains everything needed to reproduce the paper’s tables and
 figures from public datasets and public model checkpoints. All encoders are
 frozen; no training is performed.

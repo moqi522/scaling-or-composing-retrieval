@@ -39,7 +39,7 @@ showed that convex combination of calibrated scores can outperform RRF and that
 fusion choices interact with score normalization. The Fusion Tax~\cite{fusion_tax}
 diagnoses per-query losses of sparse--dense fusion across BEIR datasets and
 encoders. Our sparse--dense results agree with its central warning that fusion
-is not uniformly beneficial (naive equal weighting is harmful); we complement
+can hurt on individual queries; we complement
 it by comparing fusion with three other levers under one parameter budget and
 by showing that a small LODO-calibrated BM25 weight is a robust zero-parameter
 gain. DAT~\cite{dat} uses an LLM to set a per-query dense weight. Our

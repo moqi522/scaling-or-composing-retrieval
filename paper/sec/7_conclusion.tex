@@ -15,11 +15,8 @@ encoders), whereas naive equal-weight sparse--dense fusion is harmful for
 strong dense encoders and tuned RRF trails z-score fusion by 0.5--0.7 points.
 Fourth, reranking obeys a quality threshold: a light 22.7M MS MARCO
 cross-encoder improves BM25 on every dataset (+3.3 points on average), yet
-degrades every strong dense first stage we tested, and even a 278M reranker
-does not improve over BGE-base.
+degrades every strong dense first stage we tested.
 
-The practical takeaway is that \emph{composition is not a substitute for
-strength}: parameter budgets are best spent first on a strong,
-domain-appropriate encoder, then on a small calibrated BM25 weight, and only
-afterwards on ensembling among top-performing encoders or on a reranker whose
-standalone quality has been verified.
+The practical takeaway: \emph{composition is not a substitute for strength}---
+spend first on a strong encoder, then a small calibrated BM25 weight, then on
+ensembling or vetted reranking.

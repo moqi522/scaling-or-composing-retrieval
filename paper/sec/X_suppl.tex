@@ -16,8 +16,9 @@ reorders the first-stage top-100.
 \input{tables/supp_recall}
 
 \paragraph{Hybrid weight sweep.}
-Table~\ref{tab:hybridweight} reports the full BM25-weight sweep for the three
-dense components discussed in Section~5.4.
+Table~\ref{tab:hybridweight} reports the BM25-weight sweep
+($w\in\{0,0.1,0.2,0.3,0.5\}$) for the three dense components discussed in
+Section~5.4.
 \input{tables/hybrid_weight}
 
 \paragraph{All dense pairs.}
@@ -51,13 +52,14 @@ and 38/46 cells, respectively. For per-query reranking, CE-MiniLM helps on
 14--28\% of queries; on queries where BGE-base has nDCG@10${}=0$, reranking
 changes nDCG@10 by $+0.02$ to $+0.16$ on average, versus $-0.03$ to $-0.17$ on
 queries the base ranker already answers, and the per-query gain correlates
-negatively with the base ranker's nDCG@10 ($r=-0.25$ to $-0.42$). Both
+negatively with the base ranker's nDCG@10 ($r=-0.25$ to $-0.42$); base-zero
+queries are only 12--26\% of the helped queries. Both
 statistics are in \texttt{rerank\_predictors.csv} and \texttt{complementarity.csv}.
 
 \paragraph{BGE-large combinations (three datasets).}
 Adding BGE-large to BGE-base lifts SciFact from 0.742 to 0.757, and
 BGE-large+BM25 reaches 0.761/0.395/0.459 (SciFact/NFCorpus/ArguAna),
-essentially the same as BGE-base+BM25 (0.762/0.389/0.455) at 3$\times$ the
+essentially the same as BGE-base+BM25 (0.761/0.389/0.455) at 3$\times$ the
 encoder parameters.
 
 \paragraph{Additional machine-readable tables.}
@@ -92,8 +94,9 @@ from the base top-100.
 \paragraph{BM25.}
 Anserini-style parameters ($k_1=0.9$, $b=0.4$), lower-cased alphanumeric
 tokenisation (regex \texttt{[a-z0-9]+}), Porter stemming, and the 33-word
-Lucene English default stopword list. Our macro nDCG@10 is within 0.01--0.02
-of the reference BEIR BM25 results on all five collections.
+Lucene English default stopword list. Our macro nDCG@10 is within 0.02
+(differences 0.001--0.015) of the reference BEIR BM25 results on all five
+collections.
 
 \paragraph{Fusion and weight grids.}
 The per-query normalisers are defined in Eq.~(1)--(4) of the main paper

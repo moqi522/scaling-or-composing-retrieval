@@ -12,11 +12,12 @@ reproduces the reference BEIR BM25 numbers within 0.02 nDCG@10 (differences
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.92\columnwidth]{figures/pareto.pdf}
+\includegraphics[width=0.90\columnwidth]{figures/pareto.pdf}
 \caption{Budget--accuracy frontier: macro-average nDCG@10 over the five BEIR
 datasets versus total neural parameters of each pipeline. Dashed line: Pareto
 frontier. `single': one frozen bi-encoder; `ens': equal-weight z-score dense
-ensemble; `hybrid': BM25 + dense fusion with $w_{BM25}{=}0.1$; `rerank':
+ensemble; `hybrid': BM25 + dense fusion with $w_{BM25}{=}0.1$ (except the
+point marked LODO, whose weight is selected on the other datasets); `rerank':
 BM25, BGE-base, or the E5-base+BGE-base pair reranked by a cross-encoder; error
 bars are 95\% confidence intervals from a two-level bootstrap over datasets and
 queries. Configurations evaluated on fewer than five datasets (e.g., BGE-large)
@@ -73,9 +74,9 @@ gap ranges from $-0.93$ (ArguAna) to $-0.53$ (FiQA); the correlation with
 top-10 overlap is weak and inconsistent across datasets ($-0.65$ to $+0.36$).
 After controlling for the accuracy gap, lower overlap is associated with larger
 gains in the pooled cells (partial $r=-0.43$, $p<0.001$), but this secondary
-diversity effect is not robust within every dataset. In short, the popular
-intuition that ``diverse'' retrievers form good ensembles holds only after the
-members are individually accurate.
+diversity effect is not robust within every dataset. In short, ``diverse''
+retrievers form good ensembles only after the members are individually
+accurate.
 
 \subsection{Fusion operators and weight transfer}
 \label{sec:res-fusion}
@@ -84,8 +85,7 @@ ensembles. Per-query z-score and min--max normalisation are statistically
 indistinguishable and consistently beat rank-based fusion: on the strong pair
 (E5-base+BGE-base), z scores average 0.445 versus 0.435 for RRF and 0.436 for
 Borda; on the small trio the gap is 0.432 versus 0.425 and 0.422. RRF and Borda discard the
-magnitude of score gaps, which matters when two encoders disagree about the
-top candidate but agree on the tail.
+magnitude of score gaps.
 
 \input{tables/norm}
 
@@ -107,10 +107,11 @@ A zero-parameter BM25 partner is the most robust addition we found, provided
 its weight is small (Table~\ref{tab:hybridweight}). With $w_{BM25}=0.1$, macro
 nDCG@10 rises from 0.439 to 0.450 for BGE-base (+1.0), from 0.445 to 0.451 for
 the E5-base+BGE-base pair, and from 0.432 to 0.443 for the small trio. Per
-dataset, BGE-base$+$BM25 improves SciFact (0.742$\to$0.762), NFCorpus
+dataset, BGE-base$+$BM25 improves SciFact (0.742$\to$0.761), NFCorpus
 (0.375$\to$0.389), FiQA (0.406$\to$0.423) and SciDocs (0.217$\to$0.218), and is
 neutral on ArguAna (0.456$\to$0.455). The optimal weight is small and stable:
-the curve peaks at 0.1 on every dense configuration, and LODO selects 0.05 in
+the curve peaks at 0.1--0.2 on every dense configuration (at 0.1 for BGE-base,
+the small trio and the strong pair), and LODO selects 0.05 in
 all five folds for BM25+dense-pair, achieving 0.452 macro against an oracle of
 0.453 and a fixed-$0.1$ value of 0.451. Because fixed $w_{BM25}{=}0.1$ was
 chosen after inspecting all five datasets, we treat the LODO result as the
@@ -119,7 +120,7 @@ points. For comparison, weighted RRF (which applies the same small BM25 weight
 to reciprocal-rank scores) peaks at 0.444 for BM25+BGE-base ($w{=}0.1$) and
 0.444 for BM25+E5-base+BGE-base ($w{=}0.3$), still 0.5--0.7 points below the
 z-score hybrids (0.450 and 0.451). At equal weights RRF is less damaged than z
-(0.414 vs.\ 0.401 for BM25+BGE-base), but it trails calibrated score fusion
+(0.413 vs.\ 0.401 for BM25+BGE-base), but it trails calibrated score fusion
 once weights are tuned. In contrast, giving BM25 an equal share of the weights
 is strongly harmful for strong dense encoders: true equal weighting of
 BM25+BGE-base yields 0.401 macro, about four points below dense-only (and five
@@ -146,8 +147,10 @@ counter-argument---shows that a reranker trained on short MS MARCO queries can
 have a very different notion of relevance from the target task; but the
 consistent pattern across all five datasets is that the reranker is weaker than
 the strong dense first stage and stronger than BM25. A per-query analysis
-(appendix) confirms that CE-MiniLM helps on only 14--28\% of queries, mostly
-where the base ranker fails.
+(appendix) shows that CE-MiniLM helps on 14--28\% of queries; average gains are
+positive on queries where BGE-base has nDCG@10${}=0$ ($+0.02$ to $+0.16$) and
+negative where the base already answers ($-0.03$ to $-0.17$), though base-zero
+queries are only 12--26\% of the helped queries.
 
 \input{tables/rerank_control}
 
@@ -172,18 +175,18 @@ Table~\ref{tab:costs}), far more compute than a single query encoding.
 \label{sec:res-frontier}
 Figure~\ref{fig:pareto} summarises the trade-off. Several configurations on the
 frontier are composite: BM25+small-trio uses 89.5M parameters and reaches
-0.443 macro nDCG@10, slightly above single BGE-base (109.5M, 0.439);
+0.443 macro nDCG@10 with fixed $w{=}0.1$ (0.441 under LODO), slightly above
+single BGE-base (109.5M, 0.439);
 BM25+BGE-base (109.5M) reaches 0.450; BM25+E5-base+BGE-base (219M, LODO
 weight) reaches 0.452, the best five-dataset point estimate among all
-configurations (the macro difference over BGE-base is $+1.3$ points, 95\% CI
+configurations (the macro difference over BGE-base is $+1.2$ points, 95\% CI
 $[-0.8,+3.3]$, and it is significantly better on three datasets and worse on
-one). No dense ensemble is on the frontier: all are dominated by a cheaper
-sparse--dense hybrid. On dense first stages, reranking points lie below their
-starting points; the BM25+CE point lies above BM25 but below MiniLM at the
-same parameter count. BGE-large is not on the
+one). No dense ensemble is on the frontier: all are dominated by a
+sparse--dense hybrid of no greater cost. Dense-first-stage rerank points lie
+below their starting points; BM25+CE is dominated by MiniLM at the same
+parameter count. BGE-large is not on the
 five-dataset frontier because it was evaluated on only three datasets (its
 combinations with BM25 and with BGE-base are reported in the appendix). The
-frontier also shows diminishing returns: the best configuration we found
-improves over BGE-base by 1.2 points on the five-dataset average, while
-tripling the encoder parameters from BGE-base to BGE-large buys 0.5 points on
-the three datasets where it was run.
+frontier also shows diminishing returns: the best configuration improves over
+BGE-base by 1.2 points, while tripling encoder parameters to BGE-large buys 0.5
+points on three datasets.

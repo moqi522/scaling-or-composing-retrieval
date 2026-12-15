@@ -96,6 +96,13 @@ def fig_pareto(s, e, h, r, l):
         if len(g) == 5:
             pts.append({"label": lab, "params": p, "ndcg": g["ndcg@10"].mean(), "kind": "hybrid",
                         "files": [f"{ds}__hyb__{target}__w10" for ds in DS]})
+    # LODO-weighted hybrid point (the best five-dataset configuration)
+    if len(l):
+        sub = l[l["config"] == "bm25+pair"]
+        if len(sub) == 5:
+            pts.append({"label": "E5-b+BGE-b+BM25 (LODO)", "params": 219.0,
+                        "ndcg": sub["lodo_ndcg@10"].mean(), "kind": "hybrid",
+                        "files": [f"{ds}__lodo__bm25+pair" for ds in DS]})
     # rerank points (only when evaluated on all five datasets)
     if len(r):
         for (base, rer), sub in r.groupby(["base", "reranker"]):
@@ -138,6 +145,7 @@ def fig_pareto(s, e, h, r, l):
     for _, row in df.iterrows():
         if row["label"] in ["bm25", "minilm", "e5small", "bgesmall", "e5base", "bgebase",
                             "e5base+bgebase", "BGE-base+BM25", "E5-b+BGE-b+BM25",
+                            "E5-b+BGE-b+BM25 (LODO)",
                             "small-trio+BM25", "bgebase+CE", "e5base+bgebase+CE"]:
             ax.annotate(row["label"], (row["params"], row["ndcg"]), fontsize=6.5,
                         xytext=(3, 3), textcoords="offset points")

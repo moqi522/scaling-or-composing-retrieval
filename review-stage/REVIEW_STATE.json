@@ -1,0 +1,38 @@
+{
+  "project": "Scaling or Composing? A Budget-Accuracy Study of Training-Free Zero-Shot Retrieval",
+  "reviewer_backend": "fresh-context subagents (same-model environment; cross-family reviewer unavailable)",
+  "difficulty": "hard",
+  "rounds": [
+    {
+      "round": 1,
+      "date": "2026-12-15",
+      "build": "20:11",
+      "reviewers": [
+        {"role": "IR senior area chair", "score": 5.0, "verdict": "major revision"},
+        {"role": "methods & statistics", "score": 6.5, "verdict": "revise"},
+        {"role": "TA / reproducibility", "score": 82.0, "verdict": "blocked on link/audits"}
+      ],
+      "fixes_implemented": 20,
+      "log": "AUTO_REVIEW.md#round-1"
+    },
+    {
+      "round": 2,
+      "date": "2026-12-15",
+      "build": "post-fixes",
+      "reviewers": [
+        {"role": "fresh IR reviewer", "score": 8.0, "verdict": "almost ready"}
+      ],
+      "remaining_items": 4,
+      "fixes_implemented": 4,
+      "log": "AUTO_REVIEW.md#round-2"
+    }
+  ],
+  "audits": {
+    "claim_audit": "PASS after fixes (CLAIM_AUDIT.md)",
+    "citation_audit": "PASS (CITATION_AUDIT.md)",
+    "table_figure_refs": "PASS",
+    "placeholders": "none remaining"
+  },
+  "final_verdict": "submission-ready",
+  "artifact_url": "https://github.com/moqi522/scaling-or-composing-retrieval"
+}
